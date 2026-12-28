@@ -1,0 +1,132 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[top=24mm,bottom=25mm,left=28mm,right=28mm,headheight=14pt]{geometry}
+\usepackage{fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{14334A}
+\definecolor{link}{HTML}{00645E}
+\hypersetup{colorlinks,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={A strict finite-state transduct of the Thue--Morse word},
+ pdfauthor={Draconitic Labs}}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}A strict finite-state transduct of the Thue--Morse word}
+\fancyhead[R]{\small\sffamily\color{ink}Draconitic Labs}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem*{main}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\tm}{\mathbf t}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\al}{\mathcal A}
+\renewcommand{\refname}{\large References}
+\newcommand{\heading}[1]{\par\medskip\noindent{\large\sffamily\bfseries\color{ink}#1}\par\nopagebreak\smallskip\noindent\ignorespaces}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} A strict finite-state transduct\\[3pt]of the Thue--Morse word\par}
+\vspace{8pt}
+{\sffamily Draconitic Labs \quad\textperiodcentered\quad 28 December 2026}
+\end{center}
+\begin{abstract}
+Consider the sequence obtained by deleting every third letter of the period-doubling word. We prove that no deterministic finite-state transducer recovers the original word from this sequence. This gives a negative answer to both questions 17 and 18 of Endrullis, Klop, Saarela and Whiteland. The argument allows arbitrary finite output words on transitions, including the empty word. It uses the alignment of repeated output factors to make an asymptotic statement about output lengths exact.
+\end{abstract}
+\heading{1. The two streams}
+Write $v(i)$ for the exponent of $2$ in a positive integer $i$. Index the period-doubling word $\sigma$ from $1$, with $\sigma_i=1$ for $v(i)$ even and $\sigma_i=0$ otherwise. Let $\tau$ retain the letters in positions $3n+1,3n+2$ for $n\ge0$, in order. Thus
+\[
+ \sigma=101\,110\,101\,011\,101\,110\cdots,\qquad
+ \tau=10\,11\,10\,01\,10\,11\cdots .
+\]
+This is the proposed example in \cite[question 18]{EKSW}. We use the model in \cite[Definitions 2.1--2.4]{EKSW}. At each step a deterministic transducer reads one letter, changes state and emits a finite word. Write $x\ge_{\rm FST} y$ if some such machine on $x$ emits $y$. This relation is transitive by feeding each output word through the next machine.
+
+\begin{main}
+$\sigma\ge_{\rm FST}\tau$, $\tau$ is not ultimately periodic, and $\tau\not\ge_{\rm FST}\sigma$. In particular, the Thue--Morse word is not prime in the sense of Shallit \cite[slides 36--37]{Shallit}. Its finite-state degree is not an atom.
+\end{main}
+
+The deletion is a three-state operation. If $\tau$ were ultimately periodic with period $p>0$, then $n\mapsto\sigma_{3n+1}$ would also have eventual period $p$. Choose arbitrarily large $n$ with $v(3n+1)=v(p)+1$ by solving a congruence modulo $2^{v(p)+2}$. Then $v(3(n+p)+1)=v(p)$, a contradiction.
+
+Let $t_n$ be the parity of the binary digit sum of $n$, starting at $n=0$. Incrementing $n-1$ changes the digit sum by $1-v(n)$, so $t_{n-1}\mathbin{\rm xor}t_n=\sigma_n$. A machine takes consecutive differences, and another outputs the initial $0$ and accumulates these differences. Thus $\tm$ and $\sigma$ have the same degree. It remains to prove the impossibility of recovery.
+
+\noindent\textbf{Proof idea.}
+At arbitrarily large scales, the same state returns after an odd number of blocks. The output lengths at those returns have $2$-adic valuations of alternating parity. Yet the input on both sides of each boundary forces a single output letter at the corresponding position. Sections 2--4 make these two assertions precise.
+
+\smallskip\noindent
+A \href{https://github.com/draconitic-labs/lean-thue-morse}{Lean 4 formalization} proves the theorem, using finite bounds for the output rates in place of limits.
+
+\newpage
+\heading{2. States at block boundaries}
+Group the input into pairs $u_n=(\sigma_{3n+1},\sigma_{3n+2})$, $n\ge0$. Each pair can be processed in a single transition by concatenating the two output words. On the alphabet $\al=\{A=10,B=01,C=11\}$, the word $\uu=u_0u_1\ldots$ is fixed by
+\[
+ \rho(A)=AC,\qquad \rho(B)=CB,\qquad \rho(C)=AB .
+\]
+Indeed $\sigma_{2i}=1-\sigma_i$ and $\sigma_{2i+1}=1$. Each $\rho^2(a)$ contains all three letters, starts in $A$, and ends in $B$. In particular the blocks $W_k(a)=\rho^k(a)$, of length $2^k$, have common prefix $W_{k-2}(A)$ and common suffix $W_{k-2}(B)$ for $k\ge2$. The block of $\uu$ starting at $n2^k$ is $W_k(u_n)$.
+
+Suppose a machine with state set $Q$ emits $\sigma$ from $\uu$. Denote by $\delta_w$ its transformation on states on reading a finite word $w$ and put $F_k(a)=\delta_{W_k(a)}$. Transformations act on the left, so $\delta_{xy}=\delta_y\circ\delta_x$.
+
+\begin{lemma}\label{perm}
+For all sufficiently large $k$ the three images $F_k(a)(Q)$ are one fixed set $R$. All $F_k(a)$ restrict to permutations of $R$.
+\end{lemma}
+\begin{proof}
+Define the rank of a word as the size of its image on $Q$. Take a factor $w$ of $\uu$ minimizing $|\delta_w(Q)|$, say with minimum $r$. Every factor containing $w$ has rank $r$, since composition cannot increase rank. For large $k$, $W_{k-2}(B)$ contains $w$. Indeed $w$ occurs in some prefix $W_j(A)$, and $W_{k-2}(B)$ starts with this prefix for $k\ge j+4$. The image of each $W_k(a)$ is contained in the image of that suffix, and both images have size $r$. These common images are nested as $k$ increases, by splitting the next block into two blocks. Hence they agree. For each $a$ choose an occurrence with a preceding letter $b$. The factor $W_k(b)W_k(a)$ has rank $r$, so $F_k(a)(R)=R$.
+\end{proof}
+
+Fix such a level $k_0$. Change the initial state to the unique $q_*\in R$ giving the same state after the first $W_{k_0}(A)$ as the original machine. This is possible by Lemma~\ref{perm}. Write $p_i$ for the state after $i$ pairs in the changed run, $p_0=q_*$, and $H(i)$ for its output length. Let $D$ be the original output length minus $H(2^{k_0})$ after this first block. Thereafter the original run has length $H(i)+D$ and the two runs emit identical words on each subsequent input. In particular the changed output is infinite.
+
+Put $s_k(n)=p_{2^k n}$. The sets $\{s_k(n): n\ge0\}\subseteq R$ for $k\ge k_0$ are nested. Denote their eventual value by $P$. In what follows all levels are large enough for this stabilization.
+
+\newpage
+\heading{3. Return times and output rates}
+For a finite word $w$ put $F_k(w)=\delta_{\rho^k(w)}$. Let $g_k(j)=F_k(u_0\cdots u_{j-1})$, including $g_k(0)=1$. Thus $s_k(j)=g_k(j)(q_*)$. We regard these maps as permutations of $R$.
+
+\begin{lemma}\label{group}
+For every sufficiently large $k$, the set $G_k=\{g_k(j):j\ge0\}$ is a group with orbit $P$ at $q_*$. Each $F_k(a)$ preserves $P$. Moreover, for some fixed $J$, at every such level there is an odd $j_k\le J$ with $s_k(j_k)=q_*$.
+\end{lemma}
+\begin{proof}
+The tuple of three permutations at level $k+1$ is a fixed function of the tuple at level $k$. The tuples are therefore eventually periodic. Take $k$ in the periodic part. For fixed $i,j$ choose an arbitrarily large multiple $h$ of the period. The first $2^h i$ letters of $\uu$ are the expansion by $\rho^h$ of its first $i$ letters. The following $j$ letters are the first $j$ letters of $\uu$, by the common prefix property. Hence
+\[
+ g_k(2^h i+j)=g_k(j)\circ g_{k+h}(i)=g_k(j)\circ g_k(i).
+\]
+This gives closure under multiplication, hence also inverses by finiteness. The orbit of $q_*$ is $P$ by definition. Every letter occurs in $\uu$, and $F_k(u_i)=g_k(i+1)\circ g_k(i)^{-1}$, giving preservation of $P$.
+
+Choose $i$ with $g_k(i)=g_k(1)^{-1}$. The same calculation with $j=1$ gives the odd return $2^h i+1$. Both the prefix products and the first odd return depend only on the tuple at level $k$. There are finitely many tuples, giving a common bound $J$.
+\end{proof}
+
+For $q\in P$ and $a\in\al$, write $L_k(q,a)$ for the length emitted on $W_k(a)$ from $q$, and $r_k(q,a)=2^{-k}L_k(q,a)$.
+
+\begin{lemma}\label{rate}
+All the rates $r_k(q,a)$ converge to a common $\lambda>0$.
+\end{lemma}
+\begin{proof}
+Every rate at the next level is an average of two current rates. The interval from the minimum to the maximum is nested. We claim that for some fixed $b$, every level-$(k+b)$ rate averages $2^b$ level-$k$ rates including every type $(q,a)$.
+
+For a fixed tuple at level $k$, start in any $p\in P$ and follow $\uu$ with the permutations $F_k$. To visit $q$ just before reading $a$, take $j$ with $u_j=a$ and choose $i$ with $g_k(i)(p)=g_k(j)^{-1}(q)$ by transitivity. At position $2^h i+j$ the state is $q$ and the letter is $a$, taking $h$ large enough for the common prefix through $j$. A finite prefix suffices for all tuples, start states and types. Choose $b$ so that every $\rho^b(c)$ begins with this prefix. This proves the claim.
+
+In particular each average includes the previous minimum and maximum, so the interval width contracts by a factor at most $1-2^{1-b}$ every $b$ levels. Some rate is positive since the changed output is infinite. The claim then gives a positive minimum $b$ levels later.
+\end{proof}
+
+\newpage
+\heading{4. Alignment forces an exact length}
+Two equal factors of $\sigma$ of length at least $2^{m+1}$ start at positions congruent modulo $2^m$. Otherwise the positive difference has valuation $d<m$. In the earlier interval take a position congruent to $2^{d+1}$ modulo $2^{d+2}$, which is possible since $d+2\le m+1$. Its valuation is exactly $d+1$, whereas the corresponding later position has valuation $d$. Their symbols differ.
+
+For each large $k$, take the odd $j_k$ of Lemma~\ref{group} and set
+\[
+ N_k=2^k j_k,\qquad h_k=H(N_k).
+\]
+The changed run starts in $q_*$ both at $0$ and at $N_k$. At each place the next input begins with $W_{k-2}(A)$. The resulting two equal output words in the changed run have length $L_{k-2}(q_*,A)$, asymptotic to $\lambda 2^{k-2}$ by Lemma~\ref{rate}. Discard the same fixed number $H(2^{k_0})$ of initial symbols from each. The remaining words occur in $\sigma$ at distance $h_k$, since the changed and original output tails agree up to the fixed displacement $D$. Thus for a fixed integer $c\ge0$ and all sufficiently large $k$ the remaining length exceeds $2^{k-c+1}$, and alignment gives
+\[
+ 2^{k-c}\mid h_k.
+\]
+The ratio $h_k/N_k$ is an average of $j_k$ level-$k$ rates, hence tends to $\lambda$. But it is of the form $z/(2^c j_k)$ with $z$ an integer and $1\le j_k\le J$. A bounded sequence with these denominators has finite range, so convergence makes it eventually constant. Consequently $h_k=\lambda 2^k j_k$ for all large $k$. As the $j_k$ are odd, $h_{k+1}j_k=2h_k j_{k+1}$ implies $v(h_{k+1})=v(h_k)+1$. In particular $\sigma_{h_k}$ alternates.
+
+On the other hand, the original output boundary after $N_k$ pairs is at length $h_k+D$. Immediately to its right lies the output on $W_{k-2}(A)$ from $q_*$. Immediately to its left lies the output on $W_{k-2}(B)$ ending in $q_*$. Its starting state is uniquely determined in $P$ by the permutation $F_{k-2}(B)$. To see directly that the symbol at a fixed offset stabilizes, fix one large level $\ell$ at which every $L_\ell(q,a)>|D|+1$. For $k\ge\ell+2$ the same two descriptions hold with $\ell$ in place of $k-2$, by the common prefix and suffix property. These two fixed words determine $\sigma_{h_k}$ independently of $k$, a contradiction. \hfill$\square$
+
+\begin{thebibliography}{2}\small\setlength{\itemsep}{1pt}
+\bibitem{EKSW}
+J. Endrullis, J. W. Klop, A. Saarela and M. A. Whiteland.
+\href{https://joerg.endrullis.de/assets/papers/streams-degrees-transducibility-2015.pdf}{Degrees of Transducibility}.
+\emph{WORDS 2015}, LNCS 9304, pp.~1--13. \href{https://doi.org/10.1007/978-3-319-23660-5_1}{doi:10.1007/978-3-319-23660-5\_1}.
+\bibitem{Shallit}
+J. Shallit. \href{https://cs.uwaterloo.ca/~shallit/Talks/bc4.pdf}{Open problems in automata theory: An idiosyncratic view}. BCTCS, \mbox{Loughborough}, 10 April 2014, problem 11.
+\end{thebibliography}
+\end{document}
