@@ -30,7 +30,7 @@
 {\sffamily Draconitic Labs \quad\textperiodcentered\quad 28 December 2026}
 \end{center}
 \begin{abstract}
-Consider the sequence obtained by deleting every third letter of the period-doubling word. We prove that no deterministic finite-state transducer recovers the original word from this sequence. This gives a negative answer to both questions 17 and 18 of Endrullis, Klop, Saarela and Whiteland. The argument allows arbitrary finite output words on transitions, including the empty word. It uses the alignment of repeated output factors to make an asymptotic statement about output lengths exact.
+Consider the sequence obtained by deleting every third letter of the period-doubling word. We prove that no deterministic finite-state transducer recovers the original word from this sequence. This gives a negative answer to both questions 17 and 18 of Endrullis, Klop, Saarela and Whiteland. Horbach \cite{Horbach} proved it first. The argument allows arbitrary finite output words on transitions, including the empty word. It uses the alignment of repeated output factors to make an asymptotic statement about output lengths exact.
 \end{abstract}
 \heading{1. The two streams}
 Write $v(i)$ for the exponent of $2$ in a positive integer $i$. Index the period-doubling word $\sigma$ from $1$, with $\sigma_i=1$ for $v(i)$ even and $\sigma_i=0$ otherwise. Let $\tau$ retain the letters in positions $3n+1,3n+2$ for $n\ge0$, in order. Thus
@@ -126,6 +126,8 @@ On the other hand, the original output boundary after $N_k$ pairs is at length $
 J. Endrullis, J. W. Klop, A. Saarela and M. A. Whiteland.
 \href{https://joerg.endrullis.de/assets/papers/streams-degrees-transducibility-2015.pdf}{Degrees of Transducibility}.
 \emph{WORDS 2015}, LNCS 9304, pp.~1--13. \href{https://doi.org/10.1007/978-3-319-23660-5_1}{doi:10.1007/978-3-319-23660-5\_1}.
+\bibitem{Horbach}
+M. Horbach. \href{https://zenodo.org/records/23033078}{A strict finite-state transducer image of the Thue--Morse word: A clock-rigidity proof of non-atomicity}. Preprint, 29 September 2026.
 \bibitem{Shallit}
 J. Shallit. \href{https://cs.uwaterloo.ca/~shallit/Talks/bc4.pdf}{Open problems in automata theory: An idiosyncratic view}. BCTCS, \mbox{Loughborough}, 10 April 2014, problem 11.
 \end{thebibliography}

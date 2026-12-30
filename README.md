@@ -4,7 +4,9 @@
 
 [Read the four-page proof](thue-morse.pdf) · [Check the main theorem](Morse.lean#L115-L136) · [Inspect the machine model](Morse/Streams.lean#L70-L184)
 
-This answers [Jeffrey Shallit’s problem 11](https://cs.uwaterloo.ca/~shallit/Talks/bc4.pdf#page=37) and [questions 17 and 18 of Endrullis, Klop, Saarela and Whiteland](https://joerg.endrullis.de/assets/papers/streams-degrees-transducibility-2015.pdf#page=12). They proposed the deletion example in question 18.
+[Marcel Horbach](https://zenodo.org/records/23033078) proved this first, in September 2026. There is an earlier Lean proof on [Jörg Endrullis’s page](https://joerg.endrullis.de/research/finite-state-transducers/), Theorem 4.9 of the note there. This repository gives another one.
+
+The question is [Jeffrey Shallit’s problem 11](https://cs.uwaterloo.ca/~shallit/Talks/bc4.pdf#page=37) and [questions 17 and 18 of Endrullis, Klop, Saarela and Whiteland](https://joerg.endrullis.de/assets/papers/streams-degrees-transducibility-2015.pdf#page=12). They proposed the deletion example in question 18.
 
 ## The witness
 
